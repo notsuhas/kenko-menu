@@ -153,3 +153,29 @@ test('an older refresh cannot overwrite a newer menu', async () => {
   await saveWeek(db, snapshot(start, new Date('2026-12-07T11:00Z'), 'Old'))
   expect((await savedWeek(db, start))?.days[0].meals[0].dish).toBe('New')
 })
+
+test('only saved meal images receive a reusable photo response', async () => {
+  const {store, send} = await bindings()
+  const start = '2026-12-07'
+  const week = snapshot(start, new Date(start), 'Paneer')
+  const source = 'https://i.postimg.cc/abc/paneer%20bowl.jpg'
+  week.days[0].meals[0].image = source
+  await saveWeek(store, week)
+  const upstream = spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('image', {
+    headers: {'Content-Type': 'image/jpeg', 'Cache-Control': 'no-cache'},
+  })).mockResolvedValueOnce(new Response('Temporary failure', {status: 503}))
+  try {
+    const path = '/photos/' + start + '/abc/paneer%20bowl.jpg'
+    expect((await send(path + '.missing')).status).toBe(404)
+    expect(upstream).not.toHaveBeenCalled()
+    const photo = await send(path)
+    expect(upstream).toHaveBeenCalledWith(source, {redirect: 'manual'})
+    expect(photo.headers.get('Cache-Control')).toBe('public, max-age=604800')
+    expect(await photo.text()).toBe('image')
+    const failure = await send(path)
+    expect(failure.status).toBe(502)
+    expect(failure.headers.get('Cache-Control')).toBe('no-store')
+  } finally {
+    upstream.mockRestore()
+  }
+})

@@ -41,7 +41,7 @@ test('shows actual meal statuses without cancellation guidance', () => {
   expect(before).toContain('Account checked <time datetime="2026-12-13T10:30:00.000Z">')
   expect(before).toContain('Subscription paused.')
   expect(menuPage(week, new Date('2026-12-23T00:00:00Z'), new URL('https://menu.example'), {archived: true})).not.toContain('Subscription paused.')
-  expect(before).toContain('src="https://i.postimg.cc/abc/example.jpg"')
+  expect(before).toContain('src="/photos/2026-12-14/abc/example.jpg"')
   expect(before).toContain('Photo unavailable')
 })
 

@@ -1,11 +1,11 @@
 <script lang="ts">
-  import {publicMealImage} from '../menu/photo.ts'
+  import {mealPhotoPath} from '../menu/photo.ts'
   import type {IWeek} from '../menu/week.ts'
-  let {meal, eager}: {meal: IWeek['days'][number]['meals'][number], eager: boolean} = $props()
+  let {meal, eager, weekStart}: {weekStart: string, meal: IWeek['days'][number]['meals'][number], eager: boolean} = $props()
   const labels = {planned: 'Regular plan', scheduled: 'Scheduled', packed: 'Packed', cancelled: 'Cancelled', paused: 'Paused', delivered: 'Delivered'}
   const parts = $derived(/^(.+?)\s+(?:served\s+)?with\s+(.+)$/is.exec(meal.dish ?? ''))
   const status = $derived(meal.status ?? 'planned')
-  const photo = $derived(publicMealImage(meal.image))
+  const photo = $derived(mealPhotoPath(weekStart, meal.image))
 </script>
 
 <article class="meal" class:no-photo={!photo}>

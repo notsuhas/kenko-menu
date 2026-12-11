@@ -60,7 +60,7 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/menu.css?v=journal-9">
+  <link rel="stylesheet" href="/menu.css?v=journal-10">
 </svelte:head>
 
 <a class="skip" href="#main">Skip to menu</a>
@@ -114,7 +114,7 @@
         <p class="notice">Subscription paused.</p>
       {/if}
       {#each days as day, index (day.date)}
-        <Day {day} today={dates.today} first={index === 0} hideEmpty={archived || week?.accountStatus === 'paused'} slots={week?.subscribedSlots}/>
+        <Day {day} weekStart={week?.weekStart ?? dates.expectedWeekStart} today={dates.today} first={index === 0} hideEmpty={archived || week?.accountStatus === 'paused'} slots={week?.subscribedSlots}/>
       {/each}
     {/if}
   </main>

@@ -2,8 +2,8 @@
   import type {IWeek} from '../menu/week.ts'
   import {shortDate, weekday} from './format.ts'
   import Meal from './Meal.svelte'
-  let {day, today, first, hideEmpty, slots}: {
-    day: IWeek['days'][number], today: string, first: boolean, hideEmpty: boolean, slots?: IWeek['subscribedSlots']
+  let {day, weekStart, today, first, hideEmpty, slots}: {
+    day: IWeek['days'][number], weekStart: string, today: string, first: boolean, hideEmpty: boolean, slots?: IWeek['subscribedSlots']
   } = $props()
   const mealSlots = ['Lunch', 'Dinner'] as const
   const date = $derived(new Date(day.date))
@@ -19,7 +19,7 @@
     {#each mealSlots as slot (slot)}
       {@const meals = day.meals.filter(meal => meal.slot === slot && (!hideEmpty || meal.dish))}
       {#each meals as meal}
-        <Meal {meal} eager={first}/>
+        <Meal {meal} {weekStart} eager={first}/>
       {:else}
         {#if !hideEmpty && (!slots || slots.includes(slot))}
           <article class="meal no-photo empty-slot"><div class="meal-copy">

@@ -11,7 +11,7 @@ export async function saveWeek(db: DrizzleD1Database, week: IWeek) {
   })
 }
 
-async function rawSavedWeek(db: DrizzleD1Database, start: string) {
+export async function rawSavedWeek(db: DrizzleD1Database, start: string) {
   const row = await db.select({snapshot: weeks.snapshot}).from(weeks).where(eq(weeks.start, start)).get()
   return row?.snapshot ?? null
 }

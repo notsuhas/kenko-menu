@@ -1,8 +1,10 @@
 import {Hono} from 'hono'
+import {cache} from 'hono/cache'
+import {mealPhotoPath} from '@kenko-menu/core'
 import {drizzle} from 'drizzle-orm/d1'
 import type {IKenkoConfig} from '@kenko-menu/core/kenko'
 import {headers, menuPage} from '@kenko-menu/core/viewer'
-import {currentWeek, listWeeks, refresh, savedWeek} from './ledger.ts'
+import {currentWeek, listWeeks, rawSavedWeek, refresh, savedWeek} from './ledger.ts'
 import {mealMcp} from './mcp.ts'
 
 interface IBindings extends IKenkoConfig {
@@ -13,6 +15,26 @@ interface IBindings extends IKenkoConfig {
 const app = new Hono<{Bindings: IBindings}>()
 app.all('/mcp', c => mealMcp(c.req.raw, drizzle(c.env.MENU_DB)))
 app.on('GET', ['/menu.css', '/day-navigation.js', '/meal-journal.png', '/favicon.ico', '/favicon.svg', '/apple-touch-icon.png'], c => c.env.ASSETS.fetch(c.req.raw))
+
+app.get('/photos/:week/*', cache({cacheName: 'meal-photos'}), async c => {
+  const start = c.req.param('week')
+  const week = await rawSavedWeek(drizzle(c.env.MENU_DB), start)
+  const path = new URL(c.req.url).pathname
+  const meal = week?.days.flatMap(day => day.meals).find(meal => mealPhotoPath(start, meal.image) === path)
+  if (!meal?.image) return c.notFound()
+
+  const photo = await fetch(meal.image, {redirect: 'manual'})
+  const type = photo.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()
+  if (photo.status !== 200 || !type || !['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'].includes(type)) {
+    await photo.body?.cancel()
+    return c.text('Photo unavailable', 502, {'Cache-Control': 'no-store'})
+  }
+  return new Response(photo.body, {headers: {
+    'Content-Type': type,
+    'Cache-Control': 'public, max-age=604800',
+    'X-Content-Type-Options': 'nosniff',
+  }})
+})
 
 app.get('/', async c => {
   const now = new Date()
