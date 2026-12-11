@@ -57,13 +57,13 @@
   <meta name="twitter:image:alt" content="Meal journal’s bowl and leaf emblem">
   {#if !history && days.length}
     <script type="module" src="/day-navigation.js"></script>
-    <script type="module" src="/copy-meal.js"></script>
+    <script type="module" src="/copy-meal.js?v=2"></script>
   {/if}
   <title>{title} · Meal journal</title>
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/menu.css?v=journal-13">
+  <link rel="stylesheet" href="/menu.css?v=journal-14">
 </svelte:head>
 
 <a class="fixed -top-24 left-2.5 z-5 bg-surface p-3 focus:top-2.5" href="#main">Skip to menu</a>

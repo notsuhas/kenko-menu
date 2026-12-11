@@ -34,8 +34,20 @@
         </h3>
         <button hidden type="button" data-copy-meal={meal.dish} title="Copy full meal name"
           aria-label={'Copy meal name: ' + meal.dish}
-          class="min-h-7 min-w-12 shrink-0 cursor-pointer rounded-md border border-line px-1.5 text-xs font-medium text-muted
-            hover:bg-forest/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">Copy</button>
+          class="group size-8 shrink-0 cursor-pointer rounded-md text-muted hover:bg-forest/5 hover:text-forest
+            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="mx-auto size-4">
+            <g class="group-data-feedback:hidden">
+              <rect x="8" y="8" width="12" height="13" rx="2"/>
+              <path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/>
+            </g>
+            <path class="hidden group-data-[feedback=copied]:block" d="m4 12 5 5L20 6"/>
+            <g class="hidden group-data-[feedback=error]:block">
+              <circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/>
+            </g>
+          </svg>
+        </button>
       </div>
     {/if}
     {#if parts}<p class="mt-[5px] text-[15px] text-muted phone:text-[14px]">With {parts[2]}</p>{/if}

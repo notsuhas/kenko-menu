@@ -8,14 +8,14 @@ if (navigator.clipboard?.writeText) {
       const name = button.dataset.copyMeal
       try {
         await navigator.clipboard.writeText(name)
-        button.textContent = 'Copied'
+        button.dataset.feedback = 'copied'
         status.textContent = 'Copied ' + name
       } catch {
-        button.textContent = 'Retry'
+        button.dataset.feedback = 'error'
         status.textContent = 'Could not copy the meal name. Check clipboard permissions and try again.'
       }
       clearTimeout(resetTimer)
-      resetTimer = setTimeout(() => { button.textContent = 'Copy' }, 2000)
+      resetTimer = setTimeout(() => { delete button.dataset.feedback }, 2000)
     })
   }
 }
