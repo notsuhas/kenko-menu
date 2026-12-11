@@ -1,4 +1,5 @@
-const nav = document.querySelector('.day-nav')
+const header = document.querySelector('.week-header')
+const nav = header.querySelector('.day-nav')
 const links = [...nav.querySelectorAll('a[href^="#"]')]
 const sections = links.map(link => document.getElementById(link.hash.slice(1)))
 let selected = nav.querySelector('[aria-current]')
@@ -30,7 +31,11 @@ function scheduleSelection() {
 
 window.addEventListener('scroll', scheduleSelection, {passive: true})
 window.addEventListener('pageshow', scheduleSelection)
-const resize = new ResizeObserver(scheduleSelection)
+window.addEventListener('hashchange', scheduleSelection)
+const resize = new ResizeObserver(() => {
+  header.parentElement.style.setProperty('--sticky-week-height', header.offsetHeight + 'px')
+  scheduleSelection()
+})
 resize.observe(document.documentElement)
-resize.observe(nav)
+resize.observe(header)
 selectVisibleDay()

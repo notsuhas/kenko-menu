@@ -20,7 +20,7 @@ body { margin: 0; }
 a { color: inherit; }
 a:focus-visible { outline: 3px solid rgba(138, 65, 15, 1); outline-offset: 3px; }
 .shell { display: flex; flex-direction: column; min-height: 100svh; width: min(calc(100% - 96px), 1100px); margin: auto; }
-main { flex: 1; }
+main { flex: 1; --sticky-week-height: calc(var(--week-intro-height) + var(--day-nav-height)); }
 .skip { position: fixed; top: -6rem; left: 10px; padding: 12px; background: var(--surface); z-index: 5; }
 .skip:focus { top: 10px; }
 .mast { position: sticky; top: 0; z-index: 2; background: var(--paper); min-height: var(--header-height); display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); }
@@ -32,7 +32,7 @@ main { flex: 1; }
 .mast nav a:not([aria-current]):hover, .day-nav a:hover { background: rgba(37, 61, 45, .08); }
 .week-header { position: sticky; top: var(--header-height); z-index: 1; background: var(--paper); }
 .week-header .day-nav { min-height: var(--day-nav-height); }
-.week-header ~ .day { scroll-margin-top: calc(var(--week-intro-height) + var(--day-nav-height)); }
+.week-header ~ .day { scroll-margin-top: var(--sticky-week-height); }
 .intro { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: var(--week-intro-height); padding-block: 12px; }
 .eyebrow, .slot { margin: 0; font: 650 11px/1.4 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .13em; }
 .eyebrow { color: var(--muted); margin-bottom: 6px; }
@@ -131,5 +131,5 @@ footer { display: flex; align-items: flex-start; justify-content: space-between;
 /* Give the final day the same anchor position as every earlier day. */
 .week-header ~ .day:last-child {
   border-bottom: 0;
-  min-height: calc(100dvh - var(--header-height) - var(--week-intro-height) - var(--day-nav-height));
+  min-height: calc(100dvh - var(--header-height) - var(--sticky-week-height));
 }
