@@ -14,7 +14,7 @@
   {/if}
   <div class="meal-copy">
     <div class="meal-meta">
-      <span class="slot">{meal.slot}</span>
+      <span class="slot" class:dinner={meal.slot === 'Dinner'}>{meal.slot}</span>
       <span class="status {status}">{labels[status]}{meal.statusSource === 'owner' ? ' · Owner reported' : ''}</span>
     </div>
     {#if meal.dish}<h3>{parts?.[1] ?? meal.dish}</h3>{/if}

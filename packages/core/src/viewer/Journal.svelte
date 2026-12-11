@@ -22,6 +22,7 @@
   const archiveStarts = $derived([...new Set(weeks.filter(start =>
     /^\d{4}-\d{2}-\d{2}$/.test(start) && new Date(start).getUTCDay() === 1 &&
     new Date(start).toISOString().slice(0, 10) === start))].sort().reverse())
+  const archiveYears = $derived([...Map.groupBy(archiveStarts, start => start.slice(0, 4))])
   const pageUrl = $derived(new URL(url.pathname, url.origin).href)
   const preview = $derived(new URL('/meal-journal.png', url.origin).href)
   const shareTitle = $derived(week ? title + ' · ' + weekRange(week.weekStart) : title + ' · Meal journal')
@@ -59,7 +60,7 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/menu.css?v=journal-7">
+  <link rel="stylesheet" href="/menu.css?v=journal-8">
 </svelte:head>
 
 <a class="skip" href="#main">Skip to menu</a>
@@ -77,6 +78,8 @@
         <div><p class="eyebrow">Kenko meals</p><h1>{title}</h1></div>
         {#if !history && (week || !archived)}
           <p class="week-range">{weekRange(week?.weekStart ?? dates.expectedWeekStart)}</p>
+        {:else if history && archiveStarts.length}
+          <p class="week-range">{archiveStarts.length} saved {archiveStarts.length === 1 ? 'week' : 'weeks'}</p>
         {/if}
       </div>
       {#if !history && days.length}
@@ -92,11 +95,16 @@
     </header>
     {#if history}
       {#if archiveStarts.length}
-        <ul class="history-list">
-          {#each archiveStarts as start (start)}
-            <li><a href="/history/{start}"><span>{weekRange(start)}</span><span class="arrow" aria-hidden="true">↗</span></a></li>
-          {/each}
-        </ul>
+        {#each archiveYears as [year, starts] (year)}
+          <section class="archive-group" aria-labelledby="archive-{year}">
+            <h2 id="archive-{year}">{year}</h2>
+            <ul class="history-list">
+              {#each starts as start (start)}
+                <li><a href="/history/{start}"><span>{weekRange(start, false)}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+              {/each}
+            </ul>
+          </section>
+        {/each}
       {:else}
         <p class="notice">No saved weeks yet.</p>
       {/if}

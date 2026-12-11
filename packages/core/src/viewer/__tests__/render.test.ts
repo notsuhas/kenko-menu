@@ -52,6 +52,8 @@ test('links only to valid dated history and shows only named meals on archive pa
   expect(history).toContain('href="/history/2026-12-07"')
   expect(history.indexOf('/history/2026-12-14')).toBeLessThan(history.indexOf('/history/2026-12-07'))
   expect(history).not.toContain('../private')
+  expect(history).toContain('2 saved weeks')
+  expect(history).toContain('id="archive-2026"')
   const week = parseWeek({weekStart: keys[1], updatedAt: now.toISOString(), days: weekDates(keys[1]).map(date => ({date, meals: []}))})
   if (!week) throw new Error('Expected a valid test snapshot')
   week.days[5].meals.push({slot: 'Lunch', dish: null, status: 'packed'})
