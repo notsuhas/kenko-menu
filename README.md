@@ -44,6 +44,8 @@ A regular-plan entry is a prediction. A dated order or owner confirmation can su
 
 To record a status you have confirmed, run `bun run record -- YYYY-MM-DD Dinner cancelled` from the repository root using your authenticated Cloudflare CLI session. This writes a dated lunch or dinner entry to the `corrections` table. The website and MCP apply it at read time. Your Kenko order is unaffected.
 
+Kenko’s per-serving or standard-box nutrition is saved with each dish when available for the selected vegetarian or non-vegetarian meal. The website and MCP report energy in kcal and nutrients in grams. Missing nutrition is unknown.
+
 ## MCP
 
 Add `https://<your-worker-host>/mcp` as a remote Streamable HTTP server. Clients can call `get_current_week`, `list_weeks` and `get_saved_week`. The last tool takes a Monday date in `YYYY-MM-DD` format. The public endpoint serves the same meals as the journal and requires no credentials.

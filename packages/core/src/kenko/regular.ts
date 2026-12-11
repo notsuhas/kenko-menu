@@ -1,4 +1,5 @@
 import {publicMealImage} from '../menu/photo.ts'
+import {perServing} from './nutrition.ts'
 import {weekDates} from '../menu/calendar.ts'
 import type {IWeek} from '../menu/week.ts'
 import type {IMenuRow, IPreferences} from './client.ts'
@@ -53,7 +54,10 @@ export function regularWeek(start: string, updatedAt: Date, prefs: IPreferences,
 
         const {dishName, image} = matches[0]
         const publicImage = publicMealImage(image)
-        return [{slot, dish: selectedDish(dishName, prefs[prefix + '_chosen']), ...(publicImage && {image: publicImage})}]
+        const choice = prefs[prefix + '_chosen']
+        const dish = selectedDish(dishName, choice)
+        const nutrition = perServing(matches[0], choice === 'Veg' ? 'veg' : 'nonveg')
+        return [{slot, dish, ...(publicImage && {image: publicImage}), ...(nutrition && {nutrition})}]
       })
 
       return {date, meals}

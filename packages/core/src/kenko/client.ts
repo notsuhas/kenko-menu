@@ -1,4 +1,5 @@
 import {z} from 'zod'
+import {nutritionFields} from './nutrition.ts'
 import {isPaused} from './regular.ts'
 
 const database = 'https://firestore.googleapis.com/v1/projects/kenko-backend-13mo0r/databases/(default)/documents'
@@ -8,7 +9,10 @@ const value = z.union([
 ])
 const fields = z.record(z.string(), value)
 const account = z.object({idToken: z.string().min(1), localId: z.string().min(1)})
-const menuRow = z.object({day: z.string(), mealType: z.string(), dishName: z.string().trim().min(1), image: z.string().optional()})
+const stringField = z.object({stringValue: z.string()}).transform(v => v.stringValue)
+const menuRow = nutritionFields.extend({
+  day: stringField, mealType: stringField, dishName: stringField.pipe(z.string().trim().min(1)), image: stringField.optional(),
+})
 
 export type IMenuRow = z.infer<typeof menuRow>
 export type IPreferences = z.infer<typeof fields>
@@ -47,13 +51,13 @@ export async function loadPlan(week: number, preferenceKeys: string[], config: I
     method: 'POST', headers,
     body: JSON.stringify({structuredQuery: {
       from: [{collectionId: 'menu'}],
-      select: {fields: ['day', 'mealType', 'dishName', 'image'].map(fieldPath => ({fieldPath}))},
+      select: {fields: Object.keys(menuRow.shape).map(fieldPath => ({fieldPath}))},
       where: {fieldFilter: {field: {fieldPath: 'weekNumber'}, op: 'EQUAL', value: {integerValue: String(week)}}},
     }}),
   }, 'Regular menu')
-  const rows = z.array(z.object({document: z.object({fields}).optional()})).parse(result)
+  const rows = z.array(z.object({document: z.object({fields: menuRow}).optional()})).parse(result)
   return {
     prefs,
-    rows: rows.flatMap(row => row.document ? [menuRow.parse(row.document.fields)] : []),
+    rows: rows.flatMap(row => row.document ? [row.document.fields] : []),
   }
 }

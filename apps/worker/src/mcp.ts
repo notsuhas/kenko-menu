@@ -15,7 +15,7 @@ export function mealMcp(request: Request, store: DrizzleD1Database) {
     const server = new McpServer({name: 'kenko-menu', version: '1.0.0'})
     const annotations = {readOnlyHint: true, openWorldHint: false}
     server.registerTool('get_current_week', {
-      description: 'Read the published six-day menu. Meals without a status are regular-plan predictions.',
+      description: 'Read the published six-day menu with Kenko nutrition per serving or standard box when available. Meals without a status are regular-plan predictions.',
       annotations,
     }, async () => result(await currentWeek(store, new Date())))
     server.registerTool('list_weeks', {
@@ -23,7 +23,7 @@ export function mealMcp(request: Request, store: DrizzleD1Database) {
       annotations,
     }, async () => result(await listWeeks(store)))
     server.registerTool('get_saved_week', {
-      description: 'Read the named dishes and recorded statuses in a saved week.',
+      description: 'Read saved dishes, statuses and recorded serving nutrition. Missing nutrition is unknown.',
       inputSchema: z.object({weekStart: z.iso.date().refine(date => new Date(date).getUTCDay() === 1, 'Expected a Monday')}),
       annotations,
     }, async ({weekStart}) => {

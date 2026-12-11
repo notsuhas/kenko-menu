@@ -35,7 +35,10 @@ test('the scheduled entrypoint publishes the upcoming public menu from the accou
     prefs[day + '_m1_count'] = {integerValue: day === 'monday' ? '1' : '0'}
   }
   prefs.monday_m1_chosen = {stringValue: 'Veg'}
-  const fields = {day: {stringValue: 'Monday'}, mealType: {stringValue: 'Lunch'}, dishName: {stringValue: 'Tofu/Chicken bowl'}}
+  const fields = {day: {stringValue: 'Monday'}, mealType: {stringValue: 'Lunch'}, dishName: {stringValue: 'Tofu/Chicken bowl'},
+    nutritionStdBox: {mapValue: {fields: {veg: {mapValue: {fields: {
+      protein: {doubleValue: 15.5}, carbs: {integerValue: '20'}, fat: {integerValue: '5'}, kcal: {integerValue: '187'},
+    }}}}}}, nutritionNeedsReview: {booleanValue: false}}
   const network: {fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>} = globalThis
   const upstream = spyOn(network, 'fetch').mockImplementation(async (input, init) => {
     expect(init?.redirect).toBe('manual')
@@ -55,6 +58,8 @@ test('the scheduled entrypoint publishes the upcoming public menu from the accou
     const displayTime = new Date('2026-12-14T10:00:00Z')
     const current = menuPage(await currentWeek(store, displayTime), displayTime, new URL('https://menu.example'))
     expect(current).toContain('Tofu bowl')
+    expect(current).toContain('Protein 15.5 g')
+    expect(current).toContain('Per standard box')
     expect(current).not.toContain('>Dinner</span>')
     const page = await send('/history/2026-12-14')
     expect(await page.text()).toContain('Tofu bowl')

@@ -19,6 +19,12 @@ const snapshot = z.object({
       slot,
       dish: z.string().trim().min(1).nullable(),
       image: mealImage.optional(),
+      nutrition: z.object({
+        basis: z.enum(['serving', 'standardBox']), variant: z.enum(['veg', 'nonveg']),
+        proteinG: z.number().nonnegative(), carbsG: z.number().nonnegative(), fatG: z.number().nonnegative(),
+        kcal: z.number().nonnegative(), fibreG: z.number().nonnegative().optional(), servingG: z.number().positive().optional(),
+        needsReview: z.boolean(),
+      }).optional(),
       statusSource: z.enum(['kenko', 'owner']).optional(),
       status: z.enum(['planned', 'scheduled', 'cancelled', 'paused', 'packed', 'delivered']).optional(),
     })),

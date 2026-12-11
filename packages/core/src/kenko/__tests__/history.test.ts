@@ -40,3 +40,18 @@ test('an active pause clears projected meals, preserves history and allows a sam
   expect(resumed.days[2].meals).toEqual([])
   expect(resumed.days[4].meals).toEqual(previous.days[4].meals)
 })
+
+test('enriches the same recorded dish across title formatting changes but keeps different proteins separate', () => {
+  const start = '2026-12-07'
+  const image = 'https://i.postimg.cc/abc/meal.jpg'
+  const prior: IWeek = {weekStart: start, updatedAt: start + 'T12:00:00Z',
+    days: weekDates(start).map(date => ({date, meals: [{slot: 'Lunch', dish: 'Paneer With Rice', image}]}))}
+  const nutrition = {basis: 'standardBox', variant: 'veg', kcal: 420, carbsG: 40, proteinG: 25, fatG: 15, needsReview: false} as const
+  const next: IWeek = {...prior, days: prior.days.map(({date}) => ({date, meals: [{
+    slot: 'Lunch', dish: 'Paneer Meal Served with Rice', image, nutrition,
+  }]}))}
+  prior.days[1].meals[0].dish = 'Chicken With Rice'
+  const result = preserveRecords(next, prior, '2026-12-10')
+  expect(result.days[0].meals[0]).toEqual({...prior.days[0].meals[0], nutrition})
+  expect(result.days[1].meals[0].nutrition).toBeUndefined()
+})

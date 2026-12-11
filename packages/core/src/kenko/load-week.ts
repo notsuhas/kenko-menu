@@ -3,6 +3,10 @@ import type {IWeek} from '../menu/week.ts'
 import {loadPlan, type IKenkoConfig} from './client.ts'
 import {preferenceKeys, regularWeek, rotation} from './regular.ts'
 
+function dishText(dish: string) {
+  return dish.toLowerCase().replace(/\bserved with\b/g, 'with').replace(/\bmeal\b/g, '').replace(/&/g, ' and ').replace(/\s+/g, ' ').trim()
+}
+
 export function preserveRecords(week: IWeek, previous: IWeek | null, today: string): IWeek {
   if (!previous || previous.weekStart !== week.weekStart) return week
   const history = new Map(previous.days.map(day => [day.date, day.meals]))
@@ -24,9 +28,14 @@ export function preserveRecords(week: IWeek, previous: IWeek | null, today: stri
         else meals[index] = observed
       }
       return {...day, meals: meals.map(meal => {
-        if (meal.image) return meal
-        const matching = day.meals.find(m => m.slot === meal.slot && m.dish === meal.dish)
-        return matching?.image ? {...meal, image: matching.image} : meal
+        const matching = day.meals.find(m => m.slot === meal.slot && meal.dish && m.dish && (
+          m.dish === meal.dish || (m.image && m.image === meal.image && dishText(m.dish) === dishText(meal.dish))
+        ))
+        if (!matching) return meal
+        return {...meal,
+          ...(!meal.image && matching.image && {image: matching.image}),
+          ...(!meal.nutrition && matching.nutrition && {nutrition: matching.nutrition}),
+        }
       })}
     }),
   }

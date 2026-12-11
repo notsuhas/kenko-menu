@@ -21,4 +21,15 @@
     {#if parts}<p class="subtitle">With {parts[2]}</p>{/if}
     {#if !photo}<p class="absent-photo">Photo unavailable</p>{/if}
   </div>
+  {#if meal.dish}
+    <div class="nutrition">
+      {#if meal.nutrition}
+        {@const n = meal.nutrition}
+        <p class="nutrition-basis">{n.basis === 'standardBox' ? 'Per standard box' : 'Per serving'}{n.servingG ? ' · ' + n.servingG + ' g' : ''}{n.needsReview ? ' · Needs review' : ''}</p>
+        <p class="macro-values"><strong>{n.kcal} kcal</strong><span>Protein {n.proteinG} g</span><span>Carbs {n.carbsG} g</span><span>Fat {n.fatG} g</span>{#if n.fibreG !== undefined}<span>Fibre {n.fibreG} g</span>{/if}</p>
+      {:else}
+        <p class="nutrition-basis">Serving nutrition unavailable</p>
+      {/if}
+    </div>
+  {/if}
 </article>

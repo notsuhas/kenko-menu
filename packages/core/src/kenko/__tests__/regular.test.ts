@@ -1,4 +1,5 @@
 import {expect, test} from 'bun:test'
+import {nutritionFields, perServing} from '../nutrition.ts'
 import {regularWeek, rotation} from '../regular.ts'
 
 test('Kenko rotates through December, the year boundary, and dates before its anchor', () => {
@@ -32,4 +33,21 @@ test('dinner-only uses the dinner preferences even when lunch fields are stale',
   expect(build().days[1].meals).toEqual([{slot: 'Dinner', dish: 'Chicken curry'}])
   prefs.meal_chosen = 'Breakfast'
   expect(build).toThrow('Subscription needs review')
+})
+
+test('serving macros follow the selected variant, portion basis and review flag', () => {
+  const profile = (protein: number) => ({mapValue: {fields: {
+    protein: {doubleValue: protein}, carbs: {integerValue: '25'}, fat: {integerValue: '0'}, kcal: {doubleValue: 221},
+  }}})
+  const row = nutritionFields.parse({
+    nutritionPerServing: {mapValue: {fields: {veg: profile(12)}}},
+    nutritionServingG: {mapValue: {fields: {veg: {integerValue: '180'}}}},
+    nutritionStdBox: {mapValue: {fields: {veg: profile(21), nonveg: profile(35)}}},
+    nutritionNeedsReview: {booleanValue: true},
+  })
+  expect(perServing(row, 'veg')).toEqual({variant: 'veg', basis: 'serving', servingG: 180,
+    proteinG: 12, carbsG: 25, fatG: 0, kcal: 221, needsReview: true})
+  expect(perServing(row, 'nonveg')).toEqual({variant: 'nonveg', basis: 'standardBox',
+    proteinG: 35, carbsG: 25, fatG: 0, kcal: 221, needsReview: true})
+  expect(perServing({nutritionPerServing: row.nutritionPerServing}, 'nonveg')).toBeUndefined()
 })
