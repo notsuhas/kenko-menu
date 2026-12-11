@@ -1,0 +1,12 @@
+{
+  "name": "@kenko-menu/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./kenko": "./src/kenko/index.ts",
+    "./viewer": "./src/viewer/index.ts"
+  },
+  "dependencies": {"zod": "4.6.7"}
+}

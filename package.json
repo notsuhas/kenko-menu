@@ -1,0 +1,18 @@
+{
+  "name": "kenko-menu",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "bun run --cwd apps/web dev",
+    "build": "bun run --cwd apps/web build",
+    "start": "bun run --cwd apps/web start",
+    "test": "bun test",
+    "deploy": "cd apps/worker && cf deploy",
+    "record": "bun apps/sync/src/record.ts"
+  },
+  "packageManager": "bun@1.4.4",
+  "devDependencies": {
+    "cf": "0.15.0"
+  }
+}
