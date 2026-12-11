@@ -10,7 +10,7 @@ function selectVisibleDay() {
   const edge = Math.ceil(nav.getBoundingClientRect().bottom)
   let index = 0
   for (let i = 1; i < sections.length; i++) {
-    if (sections[i].getBoundingClientRect().top > edge) break
+    if (Math.floor(sections[i].getBoundingClientRect().top) > edge) break
     index = i
   }
   const page = document.scrollingElement
@@ -33,7 +33,7 @@ window.addEventListener('scroll', scheduleSelection, {passive: true})
 window.addEventListener('pageshow', scheduleSelection)
 window.addEventListener('hashchange', scheduleSelection)
 const resize = new ResizeObserver(() => {
-  header.parentElement.style.setProperty('--sticky-week-height', header.offsetHeight + 'px')
+  header.parentElement.style.setProperty('--sticky-week-height', header.getBoundingClientRect().height + 'px')
   scheduleSelection()
 })
 resize.observe(document.documentElement)
