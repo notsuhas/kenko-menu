@@ -1,0 +1,60 @@
+@import "tailwindcss" source(none);
+@source "./*.svelte";
+
+@theme {
+  --font-sans: system-ui, sans-serif;
+  --color-paper: rgb(250 248 241);
+  --color-surface: rgb(255 254 249);
+  --color-ink: rgb(38 54 42);
+  --color-muted: rgb(86 96 83);
+  --color-forest: rgb(37 61 45);
+  --color-line: rgb(43 57 38 / .19);
+}
+
+@custom-variant compact (@media (max-width: 700px));
+@custom-variant phone (@media (max-width: 500px));
+@custom-variant narrow (@media (max-width: 365px));
+@custom-variant short (@media (max-height: 550px));
+
+@layer base {
+  :root {
+    @apply bg-paper font-sans text-ink leading-[1.45];
+    scrollbar-gutter: stable;
+    scroll-padding-top: var(--header-height);
+    --header-height: 68px;
+    --week-intro-height: clamp(104px, 10vw, 128px);
+    --day-nav-height: 54px;
+    @variant compact {
+      --header-height: 60px;
+      --week-intro-height: 105px;
+      --day-nav-height: 60px;
+    }
+    @variant short {
+      --header-height: 48px;
+      --week-intro-height: 72px;
+      --day-nav-height: 44px;
+    }
+  }
+  a:focus-visible { @apply outline-3 outline-offset-3 outline-[rgb(138_65_15)]; }
+}
+
+@utility meta-label {
+  @apply text-[11px] leading-[1.4] font-[650] tracking-[.13em] uppercase text-muted;
+}
+@utility meal-frame {
+  @apply min-w-0 overflow-hidden rounded-[14px] border border-line;
+}
+@utility meal-padding {
+  @apply px-[19px] pt-4 pb-5 compact:px-[13px] compact:pt-3 compact:pb-4;
+}
+@utility mast-link {
+  @apply inline-flex min-h-11 items-center rounded-full px-4 py-[7px] text-[14px] font-[550]
+    aria-[current=page]:bg-forest aria-[current=page]:text-surface [&:not([aria-current]):hover]:bg-forest/8
+    compact:px-2.5 compact:text-[13px] narrow:px-2 narrow:text-xs narrow:whitespace-nowrap;
+}
+@utility week-range {
+  @apply text-[clamp(15px,1.8vw,20px)] leading-[1.2] tabular-nums text-muted compact:text-[15px] short:text-sm;
+}
+@utility notice {
+  @apply mt-0.5 mb-6 border-l-3 border-forest bg-[rgb(233_235_222)] px-4 py-[13px];
+}

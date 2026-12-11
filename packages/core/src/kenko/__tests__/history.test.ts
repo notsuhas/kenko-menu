@@ -35,7 +35,7 @@ test('an active pause clears projected meals, preserves history and allows a sam
   const page = menuPage(next, new Date('2026-12-14T08:00:00Z'), new URL('https://menu.example'))
   expect(page).toContain('Subscription paused.')
   expect(page).not.toContain('No meal listed')
-  expect(page).not.toContain('class="day-nav"')
+  expect(page).not.toContain('aria-label="Jump to day"')
   const resumed = preserveRecords(previous, week, '2026-12-11')
   expect(resumed.days[2].meals).toEqual([])
   expect(resumed.days[4].meals).toEqual(previous.days[4].meals)

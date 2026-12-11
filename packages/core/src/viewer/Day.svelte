@@ -9,21 +9,24 @@
   const date = $derived(new Date(day.date))
 </script>
 
-<section class="day" id="day-{day.date}" aria-labelledby="label-{day.date}">
-  <div class="day-heading"><div>
-    <h2 id="label-{day.date}">{weekday.format(date)}</h2>
-    <time class="day-date" datetime={day.date}>{shortDate.format(date)}</time>
-    {#if today === day.date}<span class="today">Today</span>{/if}
-  </div></div>
-  <div class="cards">
+<section
+  class="scroll-mt-(--sticky-week-height) border-b border-line pt-[26px] pb-[30px]
+    last:min-h-[calc(100dvh-var(--header-height)-var(--sticky-week-height))] last:border-b-0
+    compact:pt-[23px] compact:pb-[26px]" id="day-{day.date}" aria-labelledby="label-{day.date}">
+  <div class="mb-[15px] flex flex-wrap items-baseline gap-[11px] compact:mb-3">
+    <h2 class="text-[clamp(25px,2.7vw,32px)] leading-[1.1] font-[650] tracking-tight" id="label-{day.date}">{weekday.format(date)}</h2>
+    <time class="text-[14px] text-muted" datetime={day.date}>{shortDate.format(date)}</time>
+    {#if today === day.date}<span class="rounded-xl bg-[rgb(219_229_202)] px-2 py-px text-[12px] text-[rgb(45_73_48)]">Today</span>{/if}
+  </div>
+  <div class="grid grid-cols-2 gap-[21px] compact:gap-3 phone:grid-cols-1 phone:gap-2">
     {#each mealSlots as slot (slot)}
       {@const meals = day.meals.filter(meal => meal.slot === slot && (!hideEmpty || meal.dish))}
       {#each meals as meal}
         <Meal {meal} {weekStart} eager={first}/>
       {:else}
         {#if !hideEmpty && (!slots || slots.includes(slot))}
-          <article class="meal no-photo empty-slot"><div class="meal-copy">
-            <span class="slot">{slot}</span><p>No meal listed</p>
+          <article class="meal-frame"><div class="meal-padding">
+            <span class="meta-label">{slot}</span><p class="mt-[7px] text-[15px] text-muted">No meal listed</p>
           </div></article>
         {/if}
       {/each}

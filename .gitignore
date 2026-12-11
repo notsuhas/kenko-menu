@@ -7,3 +7,4 @@ private/
 .cloudflare/
 .wrangler/
 dist/
+apps/worker/public/menu.css

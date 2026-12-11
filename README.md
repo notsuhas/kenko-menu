@@ -36,7 +36,7 @@ You need a Cloudflare account with Workers enabled, your Kenko login and Kenkoâ€
 
 ## How it works
 
-One Cloudflare Worker serves Svelte-rendered pages through Hono, exposes the read-only MCP endpoint and runs the scheduled refresh. Every two hours, on odd-numbered hours in India, it reads your meal preferences and matching Kenko menu rows. The Sunday 9 p.m. refresh publishes the coming week. The regular menu rotates every four weeks from Monday, 19 January 2026.
+One Cloudflare Worker serves Svelte-rendered pages styled with Tailwind CSS through Hono, exposes the read-only MCP endpoint and runs the scheduled refresh. Every two hours, on odd-numbered hours in India, it reads your meal preferences and matching Kenko menu rows. The Sunday 9 p.m. refresh publishes the coming week. The regular menu rotates every four weeks from Monday, 19 January 2026.
 
 Drizzle saves one snapshot per Monday in D1â€™s `weeks` table. Opening a page reads the database. A failed refresh leaves the saved menu available. History includes meals with a recorded dish name.
 
