@@ -6,13 +6,13 @@ const settings = new URL('../../.env', import.meta.url)
 if (existsSync(settings)) loadEnvFile(settings)
 
 const domain = process.env.MENU_DOMAIN?.trim()
-const namespaceId = process.env.MENU_KV_ID?.trim()
+const databaseId = process.env.MENU_DB_ID?.trim()
 
 export default defineConfig({
   worker: {
     name: process.env.MENU_WORKER_NAME || 'kenko-menu',
     entrypoint: './src/index.ts',
-    compatibilityDate: '2026-11-01',
+    compatibilityDate: '2026-10-19',
     compatibilityFlags: ['nodejs_compat'],
     ...(domain && {domains: [domain]}),
     workersDev: !domain,
@@ -20,8 +20,7 @@ export default defineConfig({
     observability: {enabled: false, logs: {enabled: false, invocationLogs: false}},
     env: {
       ASSETS: bindings.assets(),
-      MENU_KV: bindings.kv(namespaceId ? {id: namespaceId} : {}),
-      ...(process.env.MENU_LEGACY_LINKS === 'true' && {COACH_TOKEN: bindings.secret()}),
+      MENU_DB: bindings.d1(databaseId ? {id: databaseId} : {}),
       KENKO_EMAIL: bindings.secret(),
       KENKO_PASSWORD: bindings.secret(),
       FIREBASE_API_KEY: bindings.secret(),

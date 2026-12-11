@@ -1,6 +1,0 @@
-{
-  "name": "@kenko-menu/sync",
-  "private": true,
-  "type": "module",
-  "dependencies": {"@kenko-menu/core": "workspace:*"}
-}

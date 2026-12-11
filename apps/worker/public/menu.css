@@ -115,3 +115,8 @@ footer { display: flex; align-items: flex-start; justify-content: space-between;
   .intro .week-range { margin: 0; padding: 0; font-size: 14px; }
   .week-header .day-nav a { flex-direction: row; justify-content: center; align-items: center; padding-block: 4px; }
 }
+
+/* Give the final day the same anchor position as every earlier day. */
+.week-header ~ .day:last-child {
+  min-height: calc(100dvh - var(--header-height) - var(--week-intro-height) - var(--day-nav-height));
+}

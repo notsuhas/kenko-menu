@@ -1,12 +1,13 @@
 import {createMcpHandler, McpServer} from '@modelcontextprotocol/server'
+import type {DrizzleD1Database} from 'drizzle-orm/d1'
 import {z} from 'zod'
-import {currentWeek, listWeeks, savedWeek, type IMenuStore} from './ledger.ts'
+import {currentWeek, listWeeks, savedWeek} from './ledger.ts'
 
 function result(value: unknown) {
   return {content: [{type: 'text' as const, text: JSON.stringify(value)}]}
 }
 
-export function mealMcp(request: Request, store: IMenuStore) {
+export function mealMcp(request: Request, store: DrizzleD1Database) {
   const origin = request.headers.get('Origin')
   if (origin && origin !== new URL(request.url).origin) return new Response('Forbidden origin', {status: 403})
 

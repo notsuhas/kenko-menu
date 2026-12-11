@@ -2,7 +2,7 @@ import {expect, test} from 'bun:test'
 import {weekDates} from '../../menu/calendar.ts'
 import type {IWeek} from '../../menu/week.ts'
 import {regularWeek} from '../regular.ts'
-import {menuPage} from '../../viewer/render.ts'
+import {menuPage} from '@kenko-menu/core/viewer'
 import {preserveRecords} from '../load-week.ts'
 
 test('menu refresh preserves observed meals even when preferences or dish names change', () => {
@@ -32,7 +32,7 @@ test('an active pause clears projected meals, preserves history and allows a sam
   expect(week.days[0].meals).toEqual(previous.days[0].meals)
   expect(week.days.slice(2).every(day => !day.meals.length)).toBe(true)
   const next = regularWeek('2026-12-14', now, {status:'Paused'}, [])
-  const page = menuPage(next, new Date('2026-12-14T08:00:00Z'))
+  const page = menuPage(next, new Date('2026-12-14T08:00:00Z'), new URL('https://menu.example'))
   expect(page).toContain('Subscription paused.')
   expect(page).not.toContain('No meal listed')
   expect(page).not.toContain('class="day-nav"')

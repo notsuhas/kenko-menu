@@ -1,116 +1,45 @@
-import {applyCorrections, calendar, correctionKey, hasNamedMeals, parseCorrection, parseWeek, type IWeek} from '@kenko-menu/core'
+import {and, between, desc, eq, lt, or} from 'drizzle-orm'
+import type {DrizzleD1Database} from 'drizzle-orm/d1'
+import {applyCorrections, calendar, hasNamedMeals, parseWeek, type IWeek} from '@kenko-menu/core'
 import {loadWeek, type IKenkoConfig} from '@kenko-menu/core/kenko'
+import {corrections, weeks} from './schema.ts'
 
-export interface IMenuStore {
-  get(key: string): Promise<string | null>
-  put(key: string, value: string, options?: {metadata: {named: boolean}}): Promise<void>
-  list(options: {prefix: string, limit: number, cursor?: string}): Promise<{
-    keys: {name: string, metadata?: {named?: boolean} | null}[], list_complete: boolean, cursor?: string
-  }>
+export async function saveWeek(db: DrizzleD1Database, week: IWeek) {
+  const values = {snapshot: week, named: hasNamedMeals(week), updatedAt: Date.parse(week.updatedAt)}
+  await db.insert(weeks).values({start: week.weekStart, ...values}).onConflictDoUpdate({
+    target: weeks.start, set: values, setWhere: lt(weeks.updatedAt, values.updatedAt),
+  })
 }
 
-const currentKey = 'week.json'
-const prefix = 'weeks/'
-
-function weekKey(start: string) {
-  return prefix + start + '.json'
+async function rawSavedWeek(db: DrizzleD1Database, start: string) {
+  const row = await db.select({snapshot: weeks.snapshot}).from(weeks).where(eq(weeks.start, start)).get()
+  return row?.snapshot ?? null
 }
 
-async function read(store: IMenuStore, key: string) {
-  const raw = await store.get(key)
-  if (!raw) return null
-
-  try {
-    return parseWeek(JSON.parse(raw))
-  } catch {
-    return null
-  }
+export async function listWeeks(db: DrizzleD1Database) {
+  const rows = await db.select({start: weeks.start}).from(weeks).where(eq(weeks.named, true)).orderBy(desc(weeks.start))
+  return rows.map(row => row.start)
 }
 
-async function rawSavedWeek(store: IMenuStore, start: string, legacy?: IWeek | null) {
-  const dated = await read(store, weekKey(start))
-  if (dated?.weekStart === start) return dated
-
-  const fallback = legacy === undefined ? await read(store, currentKey) : legacy
-  return fallback?.weekStart === start ? fallback : null
+async function withCorrections(db: DrizzleD1Database, week: IWeek) {
+  const items = await db.select().from(corrections).where(between(corrections.date, week.weekStart, week.days[5].date))
+  return applyCorrections(week, items)
 }
 
-async function* keys(store: IMenuStore, prefix: string) {
-  let cursor: string | undefined
-  do {
-    const page = await store.list({prefix, limit: 1000, cursor})
-    for (const entry of page.keys) yield entry
-    if (page.list_complete) break
-    if (!page.cursor || page.cursor === cursor) throw new Error('Invalid menu history cursor')
-    cursor = page.cursor
-  } while (cursor)
-}
-
-export async function listWeeks(store: IMenuStore, legacy?: IWeek | null) {
-  const starts = new Set<string>()
-  const fallback = legacy === undefined ? await read(store, currentKey) : legacy
-  if (hasNamedMeals(fallback)) starts.add(fallback.weekStart)
-
-  for await (const {name, metadata} of keys(store, prefix)) {
-    const date = /^weeks\/(\d{4}-\d{2}-\d{2})\.json$/.exec(name)?.[1]
-    if (!date) continue
-    const monday = new Date(date + 'T00:00:00Z')
-    if (monday.getUTCDay() !== 1 || !monday.toISOString().startsWith(date)) continue
-    if (metadata?.named ?? hasNamedMeals(await rawSavedWeek(store, date, fallback))) starts.add(date)
-    else starts.delete(date)
-  }
-
-  return [...starts].sort().reverse()
-}
-
-async function rawCurrentWeek(store: IMenuStore, now: Date) {
+export async function currentWeek(db: DrizzleD1Database, now: Date) {
   const start = calendar(now).expectedWeekStart
-  const current = await read(store, weekKey(start))
-  if (current?.weekStart === start) return current
-
-  const legacy = await read(store, currentKey)
-  if (legacy?.weekStart === start) return legacy
-
-  const starts = await listWeeks(store, legacy)
-  for (const date of starts) {
-    if (date > start) continue
-    const week = await rawSavedWeek(store, date, legacy)
-    if (week) return week
-  }
-  return null
+  const row = await db.select({snapshot: weeks.snapshot}).from(weeks)
+    .where(or(eq(weeks.start, start), and(lt(weeks.start, start), eq(weeks.named, true))))
+    .orderBy(desc(weeks.start)).limit(1).get()
+  return row ? withCorrections(db, row.snapshot) : null
 }
 
-async function withCorrections(store: IMenuStore, week: IWeek | null) {
-  if (!week) return null
-  const prefix = 'confirmations/' + week.weekStart + '/'
-  const names = []
-  for await (const {name: key} of keys(store, prefix)) {
-    if (key.startsWith(prefix) && /^\d{4}-\d{2}-\d{2}\/(Lunch|Dinner)$/.test(key.slice(prefix.length))) names.push(key)
-  }
-  const items = await Promise.all(names.map(async key => {
-    const raw = await store.get(key)
-    if (!raw) return null
-    try {
-      const item = parseCorrection(JSON.parse(raw))
-      return item && correctionKey(item) === key ? item : null
-    } catch {
-      return null
-    }
-  }))
-
-  return applyCorrections(week, items.filter(item => item !== null))
+export async function savedWeek(db: DrizzleD1Database, start: string) {
+  const week = await rawSavedWeek(db, start)
+  return hasNamedMeals(week) ? withCorrections(db, week) : null
 }
 
-export async function currentWeek(store: IMenuStore, now: Date) {
-  return withCorrections(store, await rawCurrentWeek(store, now))
-}
-
-export async function savedWeek(store: IMenuStore, start: string) {
-  const week = await rawSavedWeek(store, start)
-  return hasNamedMeals(week) ? withCorrections(store, week) : null
-}
-
-async function refreshDate(store: IMenuStore, config: IKenkoConfig, start: string, now: Date,
+async function refreshDate(store: DrizzleD1Database, config: IKenkoConfig, start: string, now: Date,
   previous: IWeek | null, current: boolean, load: typeof loadWeek) {
   if (previous && Date.parse(previous.updatedAt) >= +now) return
 
@@ -122,26 +51,17 @@ async function refreshDate(store: IMenuStore, config: IKenkoConfig, start: strin
     week = {...previous, updatedAt: week.updatedAt, days: [...previous.days.slice(0, 5), saturday]}
   }
 
-  const value = JSON.stringify(week)
-  await store.put(weekKey(start), value, {metadata: {named: hasNamedMeals(week)}})
-  if (current) await store.put(currentKey, value)
+  await saveWeek(store, week)
 }
 
-export async function refresh(store: IMenuStore, config: IKenkoConfig, now: Date, load = loadWeek) {
+export async function refresh(store: DrizzleD1Database, config: IKenkoConfig, now: Date, load = loadWeek) {
   const {today, expectedWeekStart: start} = calendar(now)
-  const legacy = await read(store, currentKey)
-  if (legacy && legacy.weekStart > start) return
-  const justArchived = legacy && legacy.weekStart !== start && !await read(store, weekKey(legacy.weekStart))
-  if (justArchived) {
-    await store.put(weekKey(legacy.weekStart), JSON.stringify(legacy), {metadata: {named: hasNamedMeals(legacy)}})
-  }
-
-  const previous = await rawSavedWeek(store, start, legacy)
+  const previous = await rawSavedWeek(store, start)
   async function refreshPreviousSaturday() {
     if (today > start) return
     const last = new Date(Date.parse(start) - 7 * 86_400_000).toISOString().slice(0, 10)
-    const archived = await rawSavedWeek(store, last, legacy)
-    if (archived && !justArchived) await refreshDate(store, config, last, now, archived, false, load)
+    const archived = await rawSavedWeek(store, last)
+    if (archived) await refreshDate(store, config, last, now, archived, false, load)
   }
 
   const results = await Promise.allSettled([

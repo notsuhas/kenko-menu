@@ -15,7 +15,5 @@ jobs:
         with:
           bun-version: '1.4.4'
       - run: bun install --frozen-lockfile
-      - run: bun test
+      - run: bun run test
       - run: bun run build
-      - run: ../../node_modules/.bin/cf build
-        working-directory: apps/worker

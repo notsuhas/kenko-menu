@@ -1,5 +1,4 @@
 import {z} from 'zod'
-import {calendar} from './calendar.ts'
 import type {IWeek} from './week.ts'
 
 const correction = z.strictObject({
@@ -8,19 +7,14 @@ const correction = z.strictObject({
   status: z.enum(['cancelled', 'scheduled', 'packed', 'delivered', 'paused']),
 })
 
-type TCorrection = z.infer<typeof correction>
+export type ICorrection = z.infer<typeof correction>
 
 export function parseCorrection(raw: unknown) {
   const result = correction.safeParse(raw)
   return result.success ? result.data : null
 }
 
-export function correctionKey(item: TCorrection) {
-  const {monday} = calendar(new Date(item.date))
-  return `confirmations/${monday}/${item.date}/${item.slot}`
-}
-
-export function applyCorrections(week: IWeek, items: TCorrection[]): IWeek {
+export function applyCorrections(week: IWeek, items: ICorrection[]): IWeek {
   if (!items.length) return week
   const days = week.days.map(day => {
     const updates = items.filter(item => item.date === day.date)

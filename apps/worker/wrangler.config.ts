@@ -1,3 +1,3 @@
 import {defineWranglerConfig} from 'wrangler/experimental-config'
 
-export default defineWranglerConfig({assetsDirectory: '../web/public'})
+export default defineWranglerConfig({assetsDirectory: './public'})

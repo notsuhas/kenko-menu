@@ -15,10 +15,5 @@ export function weekRange(monday: string) {
 }
 
 export function timeLabel(iso: string) {
-  return '<time datetime="' + new Date(iso).toISOString() + '">' + timestamp.format(new Date(iso)) + ' IST</time>'
-}
-
-export function escapeText(text: string) {
-  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;').replaceAll("'", '&#39;')
+  return timestamp.format(new Date(iso)) + ' IST'
 }
