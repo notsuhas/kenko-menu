@@ -12,7 +12,7 @@ export default defineConfig({
   worker: {
     name: process.env.MENU_WORKER_NAME || 'kenko-menu',
     entrypoint: './src/index.ts',
-    compatibilityDate: '2026-10-19',
+    compatibilityDate: '2026-11-01',
     compatibilityFlags: ['nodejs_compat'],
     ...(domain && {domains: [domain]}),
     workersDev: !domain,

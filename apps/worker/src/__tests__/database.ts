@@ -7,7 +7,7 @@ import {corrections, weeks} from '../schema.ts'
 export function testDatabase() {
   const runtime = new Miniflare({workers: [{config: {
     name: 'journal-test',
-    compatibilityDate: '2026-10-19',
+    compatibilityDate: '2026-11-01',
     manifest: {mainModule: 'index.js', modules: {'index.js': {type: 'esm', contents: 'export default {}'}}},
     env: {MENU_DB: {type: 'd1', id: 'menu-test'}},
   }}]})

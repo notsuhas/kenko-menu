@@ -10,17 +10,17 @@
     "dev": "bun run ui:build && bun run --parallel dev:ui dev:worker",
     "build": "bun run ui:build && cd apps/worker && cf build",
     "test": "bun run ui:build && bun test",
-    "deploy": "bun run ui:build && bun run db:migrate && cd apps/worker && cf deploy",
+    "deploy": "bun run ui:build && cd apps/worker && cf deploy",
     "record": "bun apps/worker/record.ts",
     "ui:build": "bun run --cwd packages/core build",
     "postinstall": "bun run ui:build",
     "dev:ui": "cd packages/core && vite build --watch",
     "dev:worker": "cd apps/worker && cf dev",
     "db:migrate": "cd apps/worker && bun --env-file=../../.env run migrate",
-    "db:migrate:local": "bun run db:migrate --local --persist-to .wrangler/state"
+    "db:migrate:local": "bun run db:migrate --local --persist-to .cloudflare/state"
   },
   "packageManager": "bun@1.4.4",
   "devDependencies": {
-    "cf": "0.15.0"
+    "cf": "1.1.0"
   }
 }

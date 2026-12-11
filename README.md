@@ -6,7 +6,7 @@ A public, read-only journal for one Kenko subscriber. Share the link to show you
 
 You need a Cloudflare account with Workers enabled, your Kenko login and Kenkoâ€™s Firebase client API key. Ask the subscriber sharing this project for the client key. Give each subscriber their own Worker and D1 database.
 
-1. Install Bun 1.4.4 and Node.js 22.22.1 or later in the Node 22 series. Clone this repository, then run the following commands from its root.
+1. Install Bun 1.4.4 and Node.js 22.23.0 or later in the Node 22 series. If you use nvm, run `nvm install` in the cloned repository to select the pinned Node version. Run the remaining commands from the repository root.
 
    ```sh
    bun install --frozen-lockfile
@@ -23,15 +23,16 @@ You need a Cloudflare account with Workers enabled, your Kenko login and Kenkoâ€
 
    Set `MENU_WORKER_NAME` in the same file if you want another name for the Worker. It defaults to `kenko-menu`. Set `MENU_DOMAIN` to serve a custom hostname on a Cloudflare zone you own. Without a custom domain, the Worker uses your Workers subdomain.
 
-3. Fill in `KENKO_EMAIL`, `KENKO_PASSWORD` and `FIREBASE_API_KEY` in `.env.kenko`. Git ignores both environment files. Deploy from the repository root.
+3. Fill in `KENKO_EMAIL`, `KENKO_PASSWORD` and `FIREBASE_API_KEY` in `.env.kenko`. Git ignores both environment files. Create the tables and deploy from the repository root.
 
    ```sh
+   bun run db:migrate
    bun run deploy --secrets-file ../../.env.kenko
    ```
 
-   Deployment applies pending D1 migrations, then runs the Worker deploy command inside `apps/worker`. Cloudflare stores the three credentials as Worker secrets and installs the cron. Open the URL printed by the CLI. The first successful refresh populates the journal. The footer shows the last update in India time. [Cloudflare Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)
+   The Worker deploy command runs inside `apps/worker`. Cloudflare stores the three credentials as Worker secrets and installs the cron. Open the URL printed by the CLI. The first successful refresh populates the journal. The footer shows the last update in India time. [Cloudflare Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)
 
-4. To update the site, pull the new code, install its dependencies and run `bun run deploy`. Supply the secrets file again when changing a credential.
+4. To update the site, pull the new code, install its dependencies, run `bun run db:migrate` to apply pending migrations, then run `bun run deploy`. Supply the secrets file again when changing a credential.
 
 ## How it works
 
