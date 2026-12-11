@@ -27,9 +27,17 @@
       <span class={['meta-label inline-flex items-center gap-1.5 before:size-[7px] before:rounded-full', meal.slot === 'Dinner' ? 'before:bg-[rgb(83_103_145)]' : 'before:bg-[rgb(195_111_40)]']}>{meal.slot}</span>
       <span class={['inline-block text-[12px]', status === 'planned' ? 'text-muted' : 'rounded-full px-[9px] py-0.5', statusStyle[status]]}>{labels[status]}{meal.statusSource === 'owner' ? ' · Owner reported' : ''}</span>
     </div>
-    {#if meal.dish}<h3
-      class="text-[clamp(20px,2.2vw,27px)] leading-[1.18] font-semibold tracking-[-.012em] wrap-anywhere
-        phone:text-[20px]">{parts?.[1] ?? meal.dish}</h3>{/if}
+    {#if meal.dish}
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="min-w-0 text-[clamp(20px,2.2vw,27px)] leading-[1.18] font-semibold tracking-[-.012em] wrap-anywhere phone:text-[20px]">
+          {parts?.[1] ?? meal.dish}
+        </h3>
+        <button hidden type="button" data-copy-meal={meal.dish} title="Copy full meal name"
+          aria-label={'Copy meal name: ' + meal.dish}
+          class="min-h-7 min-w-12 shrink-0 cursor-pointer rounded-md border border-line px-1.5 text-xs font-medium text-muted
+            hover:bg-forest/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">Copy</button>
+      </div>
+    {/if}
     {#if parts}<p class="mt-[5px] text-[15px] text-muted phone:text-[14px]">With {parts[2]}</p>{/if}
     {#if !photo}<p class="mt-3 text-[12px] text-muted">Photo unavailable</p>{/if}
   </div>

@@ -55,12 +55,15 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content={preview}>
   <meta name="twitter:image:alt" content="Meal journal’s bowl and leaf emblem">
-  {#if !history && days.length}<script type="module" src="/day-navigation.js"></script>{/if}
+  {#if !history && days.length}
+    <script type="module" src="/day-navigation.js"></script>
+    <script type="module" src="/copy-meal.js"></script>
+  {/if}
   <title>{title} · Meal journal</title>
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/menu.css?v=journal-12">
+  <link rel="stylesheet" href="/menu.css?v=journal-13">
 </svelte:head>
 
 <a class="fixed -top-24 left-2.5 z-5 bg-surface p-3 focus:top-2.5" href="#main">Skip to menu</a>
@@ -76,6 +79,7 @@
       <a class="mast-link" href="/history" aria-current={history || archived ? 'page' : undefined}>History</a>
     </nav>
   </header>
+  <div class="sr-only" role="status" data-copy-status></div>
   <main id="main" class="flex-1 [--sticky-week-height:calc(var(--week-intro-height)+var(--day-nav-height))]">
     <header class={!history && days.length ? 'week-header sticky top-(--header-height) z-1 bg-paper' : undefined}>
       <div

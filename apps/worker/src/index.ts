@@ -14,7 +14,7 @@ interface IBindings extends IKenkoConfig {
 
 const app = new Hono<{Bindings: IBindings}>()
 app.all('/mcp', c => mealMcp(c.req.raw, drizzle(c.env.MENU_DB)))
-app.on('GET', ['/menu.css', '/day-navigation.js', '/meal-journal.png', '/favicon.ico', '/favicon.svg', '/apple-touch-icon.png'], c => c.env.ASSETS.fetch(c.req.raw))
+app.on('GET', ['/menu.css', '/day-navigation.js', '/copy-meal.js', '/meal-journal.png', '/favicon.ico', '/favicon.svg', '/apple-touch-icon.png'], c => c.env.ASSETS.fetch(c.req.raw))
 
 app.get('/photos/:week/*', cache({cacheName: 'meal-photos'}), async c => {
   const start = c.req.param('week')
